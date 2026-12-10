@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ゲームパッド診断 (PC単体テスト)</title>
+<style>body{font-family:sans-serif;margin:2em;line-height:1.7}code{background:#eee;padding:.1em .4em}</style>
+</head>
+<body>
+<h1>ゲームパッド診断</h1>
+<p>パッドのボタンを一度押すと、ブラウザがパッドを公開します。そのあと下に台数と押したボタン番号が出ます。</p>
+<p>台数: <strong id="count">-</strong></p>
+<p>名前: <code id="name">-</code></p>
+<p>mapping: <code id="mapping">-</code></p>
+<p>押されているボタン番号: <strong id="buttons">-</strong></p>
+<p>取得エラー: <code id="error">なし</code></p>
+<script>
+function poll(){
+  var countEl=document.getElementById('count'),nameEl=document.getElementById('name'),
+      mapEl=document.getElementById('mapping'),btnEl=document.getElementById('buttons'),
+      errEl=document.getElementById('error');
+  try{
+    var pads=navigator.getGamepads?navigator.getGamepads():[];
+    var found=[];
+    for(var i=0;i<pads.length;i++){ if(pads[i]) found.push(pads[i]); }
+    countEl.textContent=String(found.length);
+    if(found.length>0){
+      var p=found[0]; nameEl.textContent=p.id; mapEl.textContent=p.mapping||'(空)';
+      var pressed=[]; p.buttons.forEach(function(b,idx){ if(b.pressed) pressed.push(idx); });
+      btnEl.textContent=pressed.length?pressed.join(', '):'(なし)';
+      errEl.textContent='なし';
+    } else { nameEl.textContent='-'; mapEl.textContent='-'; btnEl.textContent='-'; }
+  }catch(e){ errEl.textContent=String(e&&e.message?e.message:e); countEl.textContent='取得できませんでした'; }
+  requestAnimationFrame(poll);
+}
+requestAnimationFrame(poll);
+</script>
+</body>
+</html>
